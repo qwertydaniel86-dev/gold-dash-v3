@@ -1,7 +1,7 @@
 // node test-planner.js : tests the pure logic block (/*LOGIC*/ ... /*ENDLOGIC*/) of index.html
 var fs=require('fs'),assert=require('assert'),src=fs.readFileSync(__dirname+'/index.html','utf8');
 var m=src.match(/\/\*LOGIC\*\/([\s\S]*?)\/\*ENDLOGIC\*\//);assert(m,'logic block');
-var L=new Function(m[1]+';return{SIG_THR,SIG_CONF,SIG_W,SIG_NAME,sigThr,sigTol,sigBase,sigScore,sigStep,sigRaw,m15Move,aroonAgree,SV,SCALP,migrateC,sigStrength,aroonSigText,aroonSeg,aroonRow,aroon,aroonLabel,aroonNote,balKey,CS,plUsd,planCap,pnDefaultsFor,srcOf,touchCount,paperExpire,lbSpec,swings,fvgScan,lbLevels,planCount,rankSelect,paperOpen,paperClose,balGet,balAdd,balReset,closedRow,groupClose,plSummary,ptFmt,planResultRow,GD_AUTH,authCheck,authSessOk,pnCalc,pushHist,histAdd,histGet,hKey,HCAP,zoneStrat,planWhy,sigInfo,OT,pbEma,pbAtr,pbAgg,pbDir,pbStep,pbWalk,pbWhy,pbPlan,pbKey,pbStoreGet,pbStoreSet,pbPaperEval,PB_CAP,SW_BUF,SW_N,SW_K,SW_ATR,SW_NAME,swSwings,swLabel,swDir,swEvents,swLastLhHl,swAtr,swZones,swFvg,swLive,swInZone,swIsSweep,swTarget,swPlan,swChart,swEvaluate,swNorm,swClosed,swFlipBars,swPhtHm,FEED_TO_MS,FEED_STICK_MS,feedInit,feedPaperPaused,feedTryPrimary,feedFetch,REFRESH_MS,AMD_EXPLAIN,indEma,indEmaSeries,indRsi,indMacd,indTrend,indPack,amdRound,amdScan,amdBias,amdPlan,amdPredict,amdBosList}')();var n=0;
+var L=new Function(m[1]+';return{SIG_THR,SIG_CONF,SIG_W,SIG_NAME,sigThr,sigTol,sigBase,sigScore,sigStep,sigRaw,m15Move,aroonAgree,SV,SCALP,migrateC,sigStrength,aroonSigText,aroonSeg,aroonRow,aroon,aroonLabel,aroonNote,balKey,CS,plUsd,planCap,pnDefaultsFor,srcOf,touchCount,paperExpire,lbSpec,swings,fvgScan,lbLevels,planCount,rankSelect,paperOpen,paperClose,balGet,balAdd,balReset,closedRow,groupClose,plSummary,ptFmt,planResultRow,GD_AUTH,authCheck,authSessOk,pnCalc,pushHist,histAdd,histGet,hKey,HCAP,zoneStrat,planWhy,sigInfo,OT,pbEma,pbAtr,pbAgg,pbDir,pbStep,pbWalk,pbWhy,pbPlan,pbKey,pbStoreGet,pbStoreSet,pbPaperEval,PB_CAP,SW_BUF,SW_N,SW_K,SW_ATR,SW_NAME,swSwings,swLabel,swDir,swEvents,swLastLhHl,swAtr,swZones,swFvg,swLive,swInZone,swIsSweep,swTarget,swPlan,swChart,swEvaluate,swNorm,swClosed,swFlipBars,swPhtHm,FEED_TO_MS,FEED_STICK_MS,feedInit,feedPaperPaused,feedTryPrimary,feedFetch,REFRESH_MS,AMD_EXPLAIN,indEma,indEmaSeries,indRsi,indMacd,indTrend,indPack,amdRound,amdScan,amdBias,amdPlan,amdPredict,amdBosList,SW_SPLIT,swViewDefault,swViewClamp,swViewZoom,swViewPan}')();var n=0;
 function t(name,fn){fn();n++;console.log('ok',name)}
 var base={price:4000,off:0,lot:0.01,slD:15,tpD:30,acct:80,dp:2,xau:true};
 function c(k,o){var x={};for(var i in base)x[i]=base[i];x.k=k;if(o)for(var j in o)x[j]=o[j];return L.pnCalc(x)}
@@ -489,6 +489,9 @@ t('page: minimalist white landscape chart, AMD labels, 2-minute refresh, save PN
  assert(/PULLBACK \/ SELL ENTRY/.test(src));assert(/3\. DISTRIBUTION/.test(src));assert(/BOS #/.test(src));assert(/Mini Pullback/.test(src));
  assert(/dem\?'DEMAND':'SUPPLY'/.test(src));assert(/'POI'/.test(src));
  assert(/Asia\/Manila/.test(src));assert(/REFRESH_MS/.test(src));assert(/setInterval\(dashRefresh,REFRESH_MS\)/.test(src));
+ assert(/id="swminus"/.test(src));assert(/id="swplus"/.test(src));assert(/id="swreset"/.test(src));
+ assert(/function swResetView/.test(src));assert(/function swZoom/.test(src));assert(/function swPanBy/.test(src));
+ assert(/>NOW</.test(src)||/'NOW'/.test(src));assert(/EXIT \/ TP/.test(src));assert(/SL \/ INVALIDATION/.test(src));assert(/PREDICTED MOVE/.test(src));
  assert(!/setInterval\(swLoad/.test(src));
  assert(/Not financial advice/.test(src));assert(/Testing \/ paper only/.test(src));
  assert(/move the stop to break-even/.test(src))});
@@ -662,6 +665,24 @@ t('BOS list numbers continuation breaks and ignores the other direction',functio
  assert(bos.length>=1);
  bos.forEach(function(e,ix){assert.strictEqual(e.n,ix+1);assert(e.level<=40)});
  assert.strictEqual(L.amdBosList(bars,6,'BUY').length,0)});
+
+t('chart view: default 50/50 split, zoom keeps the focal point, pan and clamp',function(){
+ assert.strictEqual(L.SW_SPLIT,0.52);
+ var d=L.swViewDefault(200,100);
+ assert(Math.abs((200-d.a)/(d.b-d.a)-0.52)<1e-9);
+ assert(Math.abs(d.now-0.52)<1e-12);
+ var z=L.swViewZoom(d,200,0.5,200);
+ assert(z.b-z.a<d.b-d.a-1);
+ assert(Math.abs((200-z.a)/(z.b-z.a)-0.52)<1e-6);
+ var back=L.swViewPan(d,200,-5000);
+ assert.strictEqual(back.a,0);
+ assert(back.b>back.a);
+ var fwd=L.swViewPan(d,200,5000);
+ assert(fwd.a<=200-8);
+ assert(Math.abs((fwd.b-fwd.a)-(d.b-d.a))<1e-6);
+ var tiny=L.swViewDefault(5,90);
+ assert(tiny.a>=0&&tiny.b>tiny.a);
+ assert(Math.abs((5-tiny.a)/(tiny.b-tiny.a)-0.52)<1e-9)});
 
 authTests().then(feedTests).then(function(){console.log(n+' tests passed')});
 
