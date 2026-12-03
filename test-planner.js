@@ -1,7 +1,7 @@
 // node test-planner.js : tests the pure logic block (/*LOGIC*/ ... /*ENDLOGIC*/) of index.html
 var fs=require('fs'),assert=require('assert'),src=fs.readFileSync(__dirname+'/index.html','utf8');
 var m=src.match(/\/\*LOGIC\*\/([\s\S]*?)\/\*ENDLOGIC\*\//);assert(m,'logic block');
-var L=new Function(m[1]+';return{SIG_THR,SIG_CONF,SIG_W,SIG_NAME,sigThr,sigTol,sigBase,sigScore,sigStep,sigRaw,m15Move,aroonAgree,SV,SCALP,migrateC,sigStrength,aroonSigText,aroonSeg,aroonRow,aroon,aroonLabel,aroonNote,balKey,CS,plUsd,planCap,pnDefaultsFor,srcOf,touchCount,paperExpire,lbSpec,swings,fvgScan,lbLevels,planCount,rankSelect,paperOpen,paperClose,balGet,balAdd,balReset,closedRow,groupClose,plSummary,ptFmt,planResultRow,GD_AUTH,authCheck,authSessOk,pnCalc,pushHist,histAdd,histGet,hKey,HCAP,zoneStrat,planWhy,sigInfo,OT,pbEma,pbAtr,pbAgg,pbDir,pbStep,pbWalk,pbWhy,pbPlan,pbKey,pbStoreGet,pbStoreSet,pbPaperEval,PB_CAP,SW_BUF,SW_N,SW_K,SW_ATR,SW_NAME,swSwings,swLabel,swDir,swEvents,swLastLhHl,swAtr,swZones,swFvg,swLive,swInZone,swIsSweep,swTarget,swPlan,swChart,swEvaluate,swNorm,swClosed,swFlipBars,swPhtHm,FEED_TO_MS,FEED_STICK_MS,feedInit,feedPaperPaused,feedTryPrimary,feedFetch}')();var n=0;
+var L=new Function(m[1]+';return{SIG_THR,SIG_CONF,SIG_W,SIG_NAME,sigThr,sigTol,sigBase,sigScore,sigStep,sigRaw,m15Move,aroonAgree,SV,SCALP,migrateC,sigStrength,aroonSigText,aroonSeg,aroonRow,aroon,aroonLabel,aroonNote,balKey,CS,plUsd,planCap,pnDefaultsFor,srcOf,touchCount,paperExpire,lbSpec,swings,fvgScan,lbLevels,planCount,rankSelect,paperOpen,paperClose,balGet,balAdd,balReset,closedRow,groupClose,plSummary,ptFmt,planResultRow,GD_AUTH,authCheck,authSessOk,pnCalc,pushHist,histAdd,histGet,hKey,HCAP,zoneStrat,planWhy,sigInfo,OT,pbEma,pbAtr,pbAgg,pbDir,pbStep,pbWalk,pbWhy,pbPlan,pbKey,pbStoreGet,pbStoreSet,pbPaperEval,PB_CAP,SW_BUF,SW_N,SW_K,SW_ATR,SW_NAME,swSwings,swLabel,swDir,swEvents,swLastLhHl,swAtr,swZones,swFvg,swLive,swInZone,swIsSweep,swTarget,swPlan,swChart,swEvaluate,swNorm,swClosed,swFlipBars,swPhtHm,FEED_TO_MS,FEED_STICK_MS,feedInit,feedPaperPaused,feedTryPrimary,feedFetch,REFRESH_MS,AMD_EXPLAIN,indEma,indEmaSeries,indRsi,indMacd,indTrend,indPack,amdRound,amdScan,amdBias,amdPlan,amdPredict,amdBosList}')();var n=0;
 function t(name,fn){fn();n++;console.log('ok',name)}
 var base={price:4000,off:0,lot:0.01,slD:15,tpD:30,acct:80,dp:2,xau:true};
 function c(k,o){var x={};for(var i in base)x[i]=base[i];x.k=k;if(o)for(var j in o)x[j]=o[j];return L.pnCalc(x)}
@@ -477,12 +477,21 @@ t('chart time readout is 24-hour HH:MM PHT',function(){
  assert(/Asia\/Manila/.test(src));
  assert(/swSetHover/.test(src));
  assert(/swV\.hoverI/.test(src))});
-t('page: neon HUD chart labels and glowing demand/supply',function(){
+t('page: minimalist white landscape chart, AMD labels, 2-minute refresh, save PNG',function(){
  assert(/function swPill/.test(src));assert(/function swGlowLine/.test(src));
- assert(/#00ffc8/.test(src));assert(/#ff4fa3/.test(src));
- assert(/'DEMAND'/.test(src)||/\"DEMAND\"/.test(src)||/dem\?'DEMAND'/.test(src));
- assert(/SUPPLY/.test(src));assert(/'POI'/.test(src)||/POI/.test(src));
- assert(/ui-monospace/.test(src));assert(/#2dd4bf/.test(src));assert(/#ff5c5c/.test(src))});
+ assert(/#FFFFFF/.test(src));assert(/#F8FAFC/.test(src));assert(/#E2E8F0/.test(src));assert(/#0F172A/.test(src));
+ assert(/background:#FFFFFF/.test(src));
+ assert(/id="swc"/.test(src));assert(/id="sw15"/.test(src));assert(/id="sw1h"/.test(src));
+ assert(/id="sw1m"/.test(src));assert(/id="sw5m"/.test(src));assert(/id="sw4h"/.test(src));
+ assert(/id="swrf"/.test(src));assert(/Save Chart Image/.test(src));assert(/id="swsave"/.test(src));
+ assert(/id="amdcard"/.test(src));assert(/id="amdbody"/.test(src));
+ assert(/1\. ACCUMULATION/.test(src));assert(/2\. MANIPULATION/.test(src));assert(/CHoCH \/ MSS/.test(src));
+ assert(/PULLBACK \/ SELL ENTRY/.test(src));assert(/3\. DISTRIBUTION/.test(src));assert(/BOS #/.test(src));assert(/Mini Pullback/.test(src));
+ assert(/dem\?'DEMAND':'SUPPLY'/.test(src));assert(/'POI'/.test(src));
+ assert(/Asia\/Manila/.test(src));assert(/REFRESH_MS/.test(src));assert(/setInterval\(dashRefresh,REFRESH_MS\)/.test(src));
+ assert(!/setInterval\(swLoad/.test(src));
+ assert(/Not financial advice/.test(src));assert(/Testing \/ paper only/.test(src));
+ assert(/move the stop to break-even/.test(src))});
 
 
 // ---- backup feed fallback ----
@@ -534,6 +543,125 @@ t('page: backup feed fallback is wired, paper pauses, NFA stays',function(){
  assert(/FEED_TO_MS=4000/.test(src));
  assert(/FEED_STICK_MS=60000/.test(src));
  assert(/Not financial advice/.test(src))});
+
+// ---- AMD cycle, indicators, prediction, entry ----
+function amdBar(i,o,h,l,c){return {t:i*60,open:o,high:h,low:l,close:c,isOpen:false}}
+function amdSellSeries(){
+ var bars=[],i,base;
+ for(i=0;i<20;i++){base=100;bars.push(amdBar(i,base,base+1.1,base-1.0,base+0.2))}
+ for(i=20;i<32;i++){
+  if(i%2)bars.push(amdBar(i,102.2,104.0,101.2,101.6));
+  else bars.push(amdBar(i,101.6,103.4,100.7,102.4));
+ }
+ bars.push(amdBar(32,103,106.5,102.4,103.1));
+ bars.push(amdBar(33,103.1,103.3,100.4,100.9));
+ bars.push(amdBar(34,100.9,101.1,99.2,99.5));
+ bars.push(amdBar(35,99.6,102.4,99.4,101.9));
+ bars.push(amdBar(36,101.9,103.6,101.3,103.0));
+ bars.push(amdBar(37,102.8,103.0,98.6,98.9));
+ bars.push(amdBar(38,98.9,99.2,96.2,96.6));
+ bars.push(amdBar(39,96.8,98.9,96.5,98.4));
+ bars.push(amdBar(40,98.3,98.5,93.8,94.2));
+ bars.push(amdBar(41,94.3,95.6,93.6,95.1));
+ bars.push(amdBar(42,95.0,95.2,91.2,91.8));
+ // a bounce then a second break so another BOS / mini pullback can print
+ bars.push(amdBar(43,91.9,94.8,91.6,94.2));
+ bars.push(amdBar(44,94.2,95.4,93.8,93.9));
+ bars.push(amdBar(45,93.8,94.0,90.4,90.8));
+ bars.push(amdBar(46,90.9,92.6,90.5,92.2));
+ bars.push(amdBar(47,92.1,92.3,88.0,88.4));
+ return bars;
+}
+t('indicators: EMA, RSI14, MACD, ATR14, trend',function(){
+ var flat=[],up=[],dn=[],i;
+ for(i=0;i<60;i++)flat.push(50);
+ assert.strictEqual(L.indEma(flat,9),50);
+ assert.strictEqual(L.indEma(flat.slice(0,3),9),null);
+ for(i=0;i<40;i++)up.push(100+i);
+ assert.strictEqual(L.indRsi(up,14),100);
+ for(i=0;i<40;i++)dn.push(80-i);
+ assert(L.indRsi(dn,14)<1);
+ var mac=L.indMacd(flat);
+ assert(mac&&Math.abs(mac.macd)<1e-8&&Math.abs(mac.hist)<1e-8);
+ assert.strictEqual(L.indMacd(flat.slice(0,10)),null);
+ var rise=[];for(i=0;i<70;i++)rise.push(1000+i*2);
+ assert.strictEqual(L.indTrend(rise),1);
+ var fall=[];for(i=0;i<70;i++)fall.push(1000-i*2);
+ assert.strictEqual(L.indTrend(fall),-1);
+ assert.strictEqual(L.indTrend(flat),0);
+ var pack=L.indPack(up.map(function(c,ix){return amdBar(ix,c,c+1,c-1,c)}));
+ assert(pack.atr>0);assert(pack.rsi!=null);assert(pack.ema9!=null);assert(pack.aroon);
+ assert.strictEqual(L.REFRESH_MS,120000)});
+t('AMD bearish cycle: accumulation, BSL sweep, CHoCH, entry, distribution, BOS',function(){
+ var m=L.amdScan(amdSellSeries());
+ assert.strictEqual(m.ok,true);
+ assert.strictEqual(m.phase,'Distribution');
+ assert.strictEqual(m.dir,'SELL');
+ assert.strictEqual(m.sweep.side,'BSL');
+ assert.strictEqual(m.sweep.p,106.5);
+ assert(m.range&&m.range.hi>=104&&m.range.lo<=101);
+ assert(m.choch&&m.choch.level===m.range.lo);
+ assert(/delivering the move/.test(m.explain));
+ assert(m.entry&&m.entry.hi>m.entry.lo&&m.entry.hi<=m.sweep.p);
+ assert(m.distribution&&m.distribution.dir==='SELL'&&m.distribution.p1<m.distribution.p0);
+ assert(m.bos.length>=1);assert.strictEqual(m.bos[0].n,1);
+ assert(m.bos.every(function(e,ix){return e.n===ix+1}));
+ if(m.bos.length>1)assert.strictEqual(m.bos[1].n,2)});
+t('AMD bullish mirror of the same cycle is SSL / BUY',function(){
+ var C=400,fl=amdSellSeries().map(function(b){return {t:b.t,open:C-b.open,high:C-b.low,low:C-b.high,close:C-b.close,isOpen:false}});
+ var bear=L.amdScan(amdSellSeries()),bull=L.amdScan(fl);
+ assert.strictEqual(bull.phase,'Distribution');
+ assert.strictEqual(bull.dir,'BUY');
+ assert.strictEqual(bull.sweep.side,'SSL');
+ assert(Math.abs(bull.sweep.p-(C-bear.sweep.p))<1e-9);
+ assert(Math.abs(bull.choch.level-(C-bear.choch.level))<1e-6);
+ assert(bull.distribution.p1>bull.distribution.p0)});
+t('AMD accumulation when price is still boxed in',function(){
+ var acc=[],i,o;
+ for(i=0;i<40;i++){o=100+(i%2?0.3:-0.2);acc.push(amdBar(i,o,o+0.6,o-0.6,o+0.05))}
+ var m=L.amdScan(acc);
+ assert.strictEqual(m.phase,'Accumulation');
+ assert(m.range.hi>m.range.lo);
+ assert(/resting in a range/.test(m.explain));
+ assert.strictEqual(L.amdScan(acc.slice(0,8)).phase,'WAIT')});
+t('prediction: 1H/4H lead, 2:1 entry, conflict stays flat, momentum fallback',function(){
+ var m=L.amdScan(amdSellSeries());
+ var ctx={h1:-1,h4:-1,price:88.4,dp:2,m15:{ema9:80,ema20:90,ema50:100,rsi:30,macd:{hist:-1},aroon:{up:10,down:90}}};
+ var p=L.amdPredict(m,ctx);
+ assert.strictEqual(p.bias,'Bearish');
+ assert.strictEqual(p.phase,'Distribution');
+ assert.strictEqual(p.dir,'SELL');
+ assert(p.sl>p.entry&&p.entry>p.tp);
+ assert(Math.abs((p.entry-p.tp)/(p.sl-p.entry)-2)<1e-9);
+ assert.strictEqual(p.rr,2);
+ assert(p.zone&&p.zone.lo<=p.entry&&p.entry<=p.zone.hi+1e-9);
+ assert(p.invalidation>=p.entry);
+ assert(p.targetLo!=null&&p.targetHi!=null&&p.targetLo<=p.targetHi);
+ assert(/Small lot/.test(p.guard)&&/stop loss/.test(p.guard)&&/break-even/.test(p.guard));
+ assert.strictEqual(p.advice,'Not financial advice.');
+ var far=L.amdPredict(m,{h1:-1,h4:-1,price:10,dp:2});
+ assert.strictEqual(far.bias,'Bearish');assert.strictEqual(far.entry,null);assert(/fresh pullback/.test(far.biasWhy));
+ var clash=L.amdPredict(m,{h1:1,h4:1,price:88.4,dp:2});
+ assert.strictEqual(clash.bias,'Neutral');
+ assert.strictEqual(clash.entry,null);
+ assert(/disagree/.test(clash.biasWhy));
+ var mom=L.amdBias({phase:'WAIT',dir:null},{m5:{ema9:3,ema20:2,ema50:1,rsi:60,macd:{hist:0.2},aroon:{up:90,down:10}}});
+ assert.strictEqual(mom.d,1);
+ assert(/5m\/15m momentum/.test(mom.why));
+ var htf=L.amdBias({phase:'Accumulation',dir:null},{h1:1,h4:1});
+ assert.strictEqual(htf.d,1);
+ assert(/1H and 4H structure agree/.test(htf.why))});
+t('BOS list numbers continuation breaks and ignores the other direction',function(){
+ var bars=[],i;
+ for(i=0;i<30;i++)bars.push(amdBar(i,50,51,49,50));
+ // swing low then a close through it, twice
+ bars[8]={t:8,open:50,high:50.2,low:40,close:49,isOpen:false};
+ bars[14]={t:14,open:49,high:49.2,low:38,close:39,isOpen:false};
+ bars[20]={t:20,open:39,high:39.2,low:30,close:31,isOpen:false};
+ var bos=L.amdBosList(bars,6,'SELL');
+ assert(bos.length>=1);
+ bos.forEach(function(e,ix){assert.strictEqual(e.n,ix+1);assert(e.level<=40)});
+ assert.strictEqual(L.amdBosList(bars,6,'BUY').length,0)});
 
 authTests().then(feedTests).then(function(){console.log(n+' tests passed')});
 
